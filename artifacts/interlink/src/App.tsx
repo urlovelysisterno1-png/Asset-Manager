@@ -4,6 +4,9 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Layout } from "@/components/layout";
 import { ThemeProvider } from "next-themes";
+import { AlarmModal } from "@/components/alarm-modal";
+import { useAlarmManager } from "@/hooks/use-alarm-manager";
+import { resumeAudioContext } from "@/lib/ringtone";
 import NotFound from "@/pages/not-found";
 
 import Dashboard from "@/pages/dashboard";
@@ -23,6 +26,13 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+function AlarmController() {
+  const { activeAlarm, dismiss, snooze } = useAlarmManager();
+
+  if (!activeAlarm) return null;
+  return <AlarmModal alarm={activeAlarm} onDismiss={dismiss} onSnooze={snooze} />;
+}
 
 function Router() {
   return (
@@ -49,6 +59,7 @@ function App() {
         <TooltipProvider>
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
             <Router />
+            <AlarmController />
           </WouterRouter>
           <Toaster />
         </TooltipProvider>
